@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
     ChevronLeft, Edit2, Phone, Mail,
     Check,
     Clock,
+    ScanLine,
 } from 'lucide-react';
 import type { PacienteHistory } from '../types';
 import api from '../api/axiosConfig';
@@ -12,6 +13,7 @@ import { NavLink } from 'react-router-dom';
 import { useNotify } from '../components/Context/NotifyContext';
 import Modal from '../components/common/Modal';
 import FormPatient from '../components/Forms/FormPatient';
+import OdontogramaTab from '../components/Odontograma/OdontogramaTab';
 
 const initialPatient: PacienteHistory = {
     nombre: "",
@@ -39,11 +41,13 @@ const obtenerColorEstado = (codigo: string) => {
 export default function ClinicalHistory() {
 
     const { success } = useNotify();
-    const [activeTab, setActiveTab] = useState('evolución');
+    const location = useLocation();
+    const navigate = useNavigate();
     const [patient, setPatient] = useState<PacienteHistory>(initialPatient);
     const [loading, setLoading] = useState<boolean>(false);
     const { id: id } = useParams<{ id: string }>();
     const idPaciente = id ? parseInt(id) : 0;
+    const activeTab = location.pathname.endsWith('/odontograma') ? 'odontograma' : 'evolución';
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [estadoSeleccionado, setEstadoSeleccionado] = useState<string>('');
     const handleFormSuccess = (id: number, isEdit: boolean) => {
@@ -210,24 +214,33 @@ export default function ClinicalHistory() {
                     {/* Navigation Tabs */}
                     <div className="border-b border-slate-200">
                         <nav className="flex space-x-8">
-                            {['Evolución y Tratamientos'].map((tab) => (
-                                <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab.toLowerCase().split(' ')[0])}
-                                    className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 transition-colors ${activeTab === tab.toLowerCase().split(' ')[0]
-                                        ? 'border-blue-600 text-blue-600'
-                                        : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-                                        }`}
-                                >
-                                    {tab === 'Evolución y Tratamientos' && <Clock className="w-4 h-4" />}
-                                    {tab === 'Radiografías y Documentos' && <span className="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full text-xs ml-1">2</span>}
-                                    <span>{tab}</span>
-                                </button>
-                            ))}
+                            <button
+                                onClick={() => navigate(`/historialClinico/${idPaciente}`)}
+                                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 transition-colors cursor-pointer ${activeTab === 'evolución'
+                                    ? 'border-blue-600 text-blue-600'
+                                    : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                                    }`}
+                            >
+                                <Clock className="w-4 h-4" />
+                                <span>Evolución y Tratamientos</span>
+                            </button>
+                            <button
+                                onClick={() => navigate(`/historialClinico/${idPaciente}/odontograma`)}
+                                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 transition-colors cursor-pointer ${activeTab === 'odontograma'
+                                    ? 'border-blue-600 text-blue-600'
+                                    : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                                    }`}
+                            >
+                                <ScanLine className="w-4 h-4" />
+                                <span>Odontograma</span>
+                            </button>
                         </nav>
                     </div>
 
-                    {/* Layout: Timeline (Left) + Widgets (Right) */}
+                    {activeTab === 'odontograma' ? (
+                        <OdontogramaTab pacienteId={idPaciente} />
+                    ) : (
+                    /* Layout: Timeline (Left) + Widgets (Right) */
                     <div className="flex flex-col lg:flex-row gap-6">
 
                         {/* Timeline Column */}
@@ -288,6 +301,7 @@ export default function ClinicalHistory() {
 
                         </div>
                     </div>
+                    )}
                 </div>
             </main>
             <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(!isModalOpen) }}

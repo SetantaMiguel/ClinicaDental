@@ -24,4 +24,5 @@ export const routes: RouteConfig[] = [
   { path: '/servicios', element: ConfigSistema, isPrivate: true, label: 'Servicios Clinica' },
   { path: '/citasListado', element: CitasResumen, isPrivate: true, label: 'Citas resumen' },
   { path: '/historialClinico/:id', element: ClinicalHistory, isPrivate: true, label: 'Historial Clínico' },
+  { path: '/historialClinico/:id/odontograma', element: ClinicalHistory, isPrivate: true, label: 'Odontograma' },
 ];

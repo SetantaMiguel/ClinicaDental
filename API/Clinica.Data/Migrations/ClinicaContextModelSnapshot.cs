@@ -278,6 +278,136 @@ namespace Clinica.Data.Migrations
                     b.ToTable("Moneda", (string)null);
                 });
 
+            modelBuilder.Entity("Clinica.Core.Models.Odontograma", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaActualizacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("Observaciones")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasDefaultValue("");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TipoDenticion")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("adulto");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PacienteId", "FechaRegistro");
+
+                    b.ToTable("Odontogramas", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Core.Models.OdontogramaDiente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EstadoGeneral")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("sano");
+
+                    b.Property<DateTime>("FechaModificacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<int>("NumeroPieza")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Observaciones")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("");
+
+                    b.Property<int>("OdontogramaId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OdontogramaId", "NumeroPieza")
+                        .IsUnique();
+
+                    b.ToTable("OdontogramaDientes", (string)null);
+                });
+
+            modelBuilder.Entity("Clinica.Core.Models.OdontogramaSuperficie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasDefaultValue("sano");
+
+                    b.Property<DateTime>("FechaModificacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("OdontogramaDienteId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Superficie")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OdontogramaDienteId", "Superficie")
+                        .IsUnique();
+
+                    b.ToTable("OdontogramaSuperficies", (string)null);
+                });
+
             modelBuilder.Entity("Clinica.Core.Models.Pacientes", b =>
                 {
                     b.Property<int>("Id")
@@ -520,6 +650,39 @@ namespace Clinica.Data.Migrations
                     b.Navigation("Paciente");
                 });
 
+            modelBuilder.Entity("Clinica.Core.Models.Odontograma", b =>
+                {
+                    b.HasOne("Clinica.Core.Models.Pacientes", "Paciente")
+                        .WithMany("Odontogramas")
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Paciente");
+                });
+
+            modelBuilder.Entity("Clinica.Core.Models.OdontogramaDiente", b =>
+                {
+                    b.HasOne("Clinica.Core.Models.Odontograma", "Odontograma")
+                        .WithMany("Dientes")
+                        .HasForeignKey("OdontogramaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Odontograma");
+                });
+
+            modelBuilder.Entity("Clinica.Core.Models.OdontogramaSuperficie", b =>
+                {
+                    b.HasOne("Clinica.Core.Models.OdontogramaDiente", "Diente")
+                        .WithMany("Superficies")
+                        .HasForeignKey("OdontogramaDienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Diente");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -583,9 +746,21 @@ namespace Clinica.Data.Migrations
                     b.Navigation("TiposCita");
                 });
 
+            modelBuilder.Entity("Clinica.Core.Models.Odontograma", b =>
+                {
+                    b.Navigation("Dientes");
+                });
+
+            modelBuilder.Entity("Clinica.Core.Models.OdontogramaDiente", b =>
+                {
+                    b.Navigation("Superficies");
+                });
+
             modelBuilder.Entity("Clinica.Core.Models.Pacientes", b =>
                 {
                     b.Navigation("ListaCitas");
+
+                    b.Navigation("Odontogramas");
                 });
 #pragma warning restore 612, 618
         }

@@ -8,3 +8,14 @@ export type { CitaApiResponse } from './CitaResponse'
 export type { PacienteHistory } from './PacienteHistory'
 export type { Usuario } from './Usuario'
 export type { AppointmentConfig } from './AppointmentConfig'
+export type {
+  TipoDenticion,
+  SuperficieDental,
+  EstadoDental,
+  OdontogramaSuperficieDTO,
+  OdontogramaDienteDTO,
+  OdontogramaDTO,
+  GuardarOdontogramaSuperficieDTO,
+  GuardarOdontogramaDienteDTO,
+  GuardarOdontogramaDTO,
+} from './Odontograma'

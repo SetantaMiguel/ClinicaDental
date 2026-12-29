@@ -14,6 +14,9 @@ public class ClinicaContext(DbContextOptions<ClinicaContext> options) : Identity
     public DbSet<CitaRecibo> CitasRecibo { get; set; }
     public DbSet<Moneda> Monedas { get; set; }
     public DbSet<CitaDetalleCatalogo> CitaDetallesCatalogo { get; set; }
+    public DbSet<Odontograma> Odontogramas { get; set; }
+    public DbSet<OdontogramaDiente> OdontogramaDientes { get; set; }
+    public DbSet<OdontogramaSuperficie> OdontogramaSuperficies { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -155,6 +158,91 @@ public class ClinicaContext(DbContextOptions<ClinicaContext> options) : Identity
                 .WithMany() // No hay colección inversa en CatalogoCitas
                 .HasForeignKey(cd => cd.CatalogoCitaId)
                 .OnDelete(DeleteBehavior.Restrict); // Evita borrar todos los detalles si se elimina un tipo de cita
+        });
+
+        modelBuilder.Entity<Odontograma>(entity =>
+        {
+            entity.ToTable("Odontogramas");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.TipoDenticion)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("adulto");
+            entity.Property(e => e.Observaciones)
+                .HasMaxLength(1000)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.UsuarioCreacion)
+                .HasMaxLength(150)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.FechaRegistro)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+            entity.Property(e => e.FechaActualizacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+
+            entity.HasOne(o => o.Paciente)
+                .WithMany(p => p.Odontogramas)
+                .HasForeignKey(o => o.PacienteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(o => new { o.PacienteId, o.FechaRegistro });
+        });
+
+        modelBuilder.Entity<OdontogramaDiente>(entity =>
+        {
+            entity.ToTable("OdontogramaDientes");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.NumeroPieza)
+                .IsRequired();
+            entity.Property(e => e.EstadoGeneral)
+                .IsRequired()
+                .HasMaxLength(40)
+                .HasDefaultValue("sano");
+            entity.Property(e => e.Observaciones)
+                .HasMaxLength(500)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.FechaModificacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+
+            entity.HasOne(d => d.Odontograma)
+                .WithMany(o => o.Dientes)
+                .HasForeignKey(d => d.OdontogramaId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(d => new { d.OdontogramaId, d.NumeroPieza })
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<OdontogramaSuperficie>(entity =>
+        {
+            entity.ToTable("OdontogramaSuperficies");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.Superficie)
+                .IsRequired()
+                .HasMaxLength(20);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(40)
+                .HasDefaultValue("sano");
+            entity.Property(e => e.Observacion)
+                .HasMaxLength(300)
+                .IsRequired(false);
+            entity.Property(e => e.FechaModificacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+
+            entity.HasOne(s => s.Diente)
+                .WithMany(d => d.Superficies)
+                .HasForeignKey(s => s.OdontogramaDienteId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(s => new { s.OdontogramaDienteId, s.Superficie })
+                .IsUnique();
         });
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

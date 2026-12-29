@@ -60,6 +60,7 @@ builder.Services.AddScoped<ICitaReciboService, CitaReciboService>();
 builder.Services.AddScoped<IMonedaService, MonedaService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IServiceCitaDetalleCatalogo, ServiceCitaDetalleCatalogo>();
+builder.Services.AddScoped<IOdontogramaService, OdontogramaService>();
 
 builder.Services.AddCors(options =>
 {
