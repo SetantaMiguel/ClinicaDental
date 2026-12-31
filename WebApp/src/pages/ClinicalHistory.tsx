@@ -281,7 +281,7 @@ export default function ClinicalHistory() {
                                                 </div>
                                                 <div className="text-right">
                                                     <span className={`inline-flex items-center ${obtenerColorEstado(item.estadoCitaCodigo)} text-xs
-                                                         font-medium px-2 py-1 rounded-md border border-emerald-100 mb-1`}>
+                                                         font-medium px-2 py-1 rounded-md border mb-1`}>
                                                         <Check className="w-3 h-3 mr-1" /> {item.estadoCitaDescripcion}
                                                     </span>
                                                     <p className="font-bold text-slate-900 text-sm">{`${item.citaRecibo?.moneda?.monedaSimbolo || ''} ${item.citaRecibo?.montoNeto || 0}`}</p>

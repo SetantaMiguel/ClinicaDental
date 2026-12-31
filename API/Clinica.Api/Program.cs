@@ -61,6 +61,7 @@ builder.Services.AddScoped<IMonedaService, MonedaService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IServiceCitaDetalleCatalogo, ServiceCitaDetalleCatalogo>();
 builder.Services.AddScoped<IOdontogramaService, OdontogramaService>();
+builder.Services.AddScoped<IWhatsAppService, WhatsAppService>();
 
 builder.Services.AddCors(options =>
 {

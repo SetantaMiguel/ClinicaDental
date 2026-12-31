@@ -19,3 +19,13 @@ export type {
   GuardarOdontogramaDienteDTO,
   GuardarOdontogramaDTO,
 } from './Odontograma'
+export type {
+  WhatsAppProveedor,
+  WhatsAppEstadoConversacion,
+  WhatsAppConfiguracion,
+  GuardarWhatsAppConfiguracion,
+  ResultadoPruebaConfiguracion,
+  WhatsAppConversacion,
+  WhatsAppMensaje,
+  WhatsAppResumen,
+} from './WhatsApp'

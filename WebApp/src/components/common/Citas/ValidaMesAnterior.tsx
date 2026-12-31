@@ -1,36 +1,36 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 
 interface ValidaProps {
-    value: number
+    value: number;
+    compact?: boolean;
 }
 
-export default function ValidaMesAnterior({ value }: ValidaProps) {
-    // Si el valor es 0, no renderizamos nada para evitar espacios o fondos vacíos
-    if (value === 0) return null;
+export default function ValidaMesAnterior({ value, compact = false }: ValidaProps) {
+    if (!value || value === 0) return null;
 
     const isPositive = value > 0;
+    const formattedValue = `${isPositive ? "+" : ""}${value}%`;
 
     return (
-        <div className="flex items-center text-sm">
-            {/* Cambiamos el color dinámicamente: Verde si sube, Rojo si baja */}
-            <span 
-                className={`flex items-center font-medium px-2 py-0.5 rounded-md ${
-                    isPositive 
-                        ? 'text-emerald-600 bg-emerald-50' 
-                        : 'text-rose-600 bg-rose-50'
-                }`}
-            >
-                {isPositive ? (
-                    <TrendingUp className="w-4 h-4 mr-1" /> 
-                ) : (
-                    <TrendingDown className="w-4 h-4 mr-1" />
-                )}
-                
-                {/* Opcional: mostrar el valor (ej. 15%). Si no lo quieres, bórralo */}
-                {value}% 
-                
-                <span className="text-slate-400 ml-2 font-normal">vs. mes anterior</span>
-            </span>
-        </div>
+        <span
+            className={`inline-flex items-center rounded-full font-semibold ${
+                compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-0.5 text-xs"
+            } ${
+                isPositive
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-rose-50 text-rose-700"
+            }`}
+            title={`${formattedValue} vs. mes anterior`}
+        >
+            {isPositive ? (
+                <TrendingUp className={`${compact ? "mr-1 h-3 w-3" : "mr-1 h-3.5 w-3.5"}`} />
+            ) : (
+                <TrendingDown className={`${compact ? "mr-1 h-3 w-3" : "mr-1 h-3.5 w-3.5"}`} />
+            )}
+            <span className="tabular-nums">{formattedValue}</span>
+            {!compact && (
+                <span className="ml-1.5 font-normal text-slate-500">vs. mes anterior</span>
+            )}
+        </span>
     );
 }

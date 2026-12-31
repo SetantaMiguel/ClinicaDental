@@ -9,6 +9,7 @@ interface FormAppointmentProps {
   OnSuccess: (id: number, bEdicion: boolean) => void;
   idPaciente?: number;
   idCita?: number;
+  initialStartDate?: Date | null;
 }
 
 const initialCita: Cita = {
@@ -38,6 +39,12 @@ const formatearFecha = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
+const formatearHoraInput = (date: Date) => {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+};
+
 const formatearHora = (date: Date) => {
   let hours = date.getHours();
   const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -55,7 +62,7 @@ const formatearHora = (date: Date) => {
   return `${hoursStr}:${minutes} ${ampm}`;
 };
 
-export default function FormAppointment({ OnSuccess, idPaciente, idCita }: FormAppointmentProps) {
+export default function FormAppointment({ OnSuccess, idPaciente, idCita, initialStartDate }: FormAppointmentProps) {
   const { success, error } = useNotify();
   const [paso, setPaso] = useState<1 | 2>(1);
   const [tiposCitaNombres, setTiposCitaNombres] = useState<string[]>([]);
@@ -96,7 +103,7 @@ export default function FormAppointment({ OnSuccess, idPaciente, idCita }: FormA
 
             // 3. Separamos la fecha y la hora usando tus funciones
             fechaInicio: formatearFecha(startDate),
-            horaInicio: formatearHora(startDate),
+            horaInicio: formatearHoraInput(startDate),
             fechaFin: formatearFecha(endDate),
             horaFin: formatearHora(endDate),
 
@@ -121,8 +128,19 @@ export default function FormAppointment({ OnSuccess, idPaciente, idCita }: FormA
         }
       };
       fetchCita();
+    } else if (initialStartDate) {
+      const hasTime = initialStartDate.getHours() !== 0 || initialStartDate.getMinutes() !== 0;
+      const defaultStart = new Date(initialStartDate);
+      if (!hasTime) {
+        defaultStart.setHours(9, 0, 0, 0);
+      }
+      setCita((prev) => ({
+        ...prev,
+        fechaInicio: formatearFecha(defaultStart),
+        horaInicio: formatearHoraInput(defaultStart),
+      }));
     }
-  }, [idPaciente, idCita]);
+  }, [idPaciente, idCita, initialStartDate]);
 
   useEffect(() => {
     if (!cita.fechaInicio || !cita.horaInicio) return;

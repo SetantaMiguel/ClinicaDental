@@ -7,6 +7,8 @@ import Citas from '../pages/CitasCalendar';
 import ConfigSistema from '../pages/ServiciosClinica';
 import CitasResumen from '../pages/CitasResumen';
 import ClinicalHistory from '../pages/ClinicalHistory';
+import WhatsAppChats from '../pages/WhatsAppChats';
+import WhatsAppConfiguracion from '../pages/WhatsAppConfiguracion';
 
 export interface RouteConfig {
   path: string;
@@ -25,4 +27,6 @@ export const routes: RouteConfig[] = [
   { path: '/citasListado', element: CitasResumen, isPrivate: true, label: 'Citas resumen' },
   { path: '/historialClinico/:id', element: ClinicalHistory, isPrivate: true, label: 'Historial Clínico' },
   { path: '/historialClinico/:id/odontograma', element: ClinicalHistory, isPrivate: true, label: 'Odontograma' },
+  { path: '/whatsapp/chats', element: WhatsAppChats, isPrivate: true, label: 'Chats WhatsApp' },
+  { path: '/whatsapp/configuracion', element: WhatsAppConfiguracion, isPrivate: true, label: 'Configuración WhatsApp' },
 ];

@@ -1,5 +1,6 @@
 ﻿using Clinica.Core.Models;
 using Clinica.Core.Models.Identity;
+using Clinica.Core.Models.WhatsApp;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +18,9 @@ public class ClinicaContext(DbContextOptions<ClinicaContext> options) : Identity
     public DbSet<Odontograma> Odontogramas { get; set; }
     public DbSet<OdontogramaDiente> OdontogramaDientes { get; set; }
     public DbSet<OdontogramaSuperficie> OdontogramaSuperficies { get; set; }
+    public DbSet<WhatsAppConfiguracion> WhatsAppConfiguraciones { get; set; }
+    public DbSet<WhatsAppConversacion> WhatsAppConversaciones { get; set; }
+    public DbSet<WhatsAppMensaje> WhatsAppMensajes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -243,6 +247,168 @@ public class ClinicaContext(DbContextOptions<ClinicaContext> options) : Identity
 
             entity.HasIndex(s => new { s.OdontogramaDienteId, s.Superficie })
                 .IsUnique();
+        });
+
+        modelBuilder.Entity<WhatsAppConfiguracion>(entity =>
+        {
+            entity.ToTable("WhatsAppConfiguraciones");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.CodigoSistema)
+                .IsRequired()
+                .HasMaxLength(60)
+                .HasDefaultValue("CLINICA_DENTAL");
+            entity.Property(e => e.NombreEmpresa)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.NombreCanal)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Proveedor)
+                .IsRequired()
+                .HasMaxLength(40)
+                .HasDefaultValue("MetaCloud");
+            entity.Property(e => e.NumeroTelefono)
+                .IsRequired()
+                .HasMaxLength(30);
+            entity.Property(e => e.PhoneNumberId)
+                .HasMaxLength(100);
+            entity.Property(e => e.WabaId)
+                .HasMaxLength(100);
+            entity.Property(e => e.ApiBaseUrl)
+                .HasMaxLength(300);
+            entity.Property(e => e.AccessToken)
+                .HasMaxLength(1000);
+            entity.Property(e => e.WebhookVerifyToken)
+                .HasMaxLength(200);
+            entity.Property(e => e.WebhookSecret)
+                .HasMaxLength(200);
+            entity.Property(e => e.Activo)
+                .IsRequired()
+                .HasDefaultValue(true);
+            entity.Property(e => e.EsPredeterminado)
+                .IsRequired()
+                .HasDefaultValue(false);
+            entity.Property(e => e.MetadataJson)
+                .HasMaxLength(2000);
+            entity.Property(e => e.UsuarioCreacion)
+                .HasMaxLength(150)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.FechaCreacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+            entity.Property(e => e.FechaActualizacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+
+            entity.HasIndex(e => new { e.CodigoSistema, e.NumeroTelefono })
+                .IsUnique();
+            entity.HasIndex(e => new { e.CodigoSistema, e.Activo, e.EsPredeterminado });
+            entity.HasIndex(e => e.PhoneNumberId);
+        });
+
+        modelBuilder.Entity<WhatsAppConversacion>(entity =>
+        {
+            entity.ToTable("WhatsAppConversaciones");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.ContactoTelefono)
+                .IsRequired()
+                .HasMaxLength(30);
+            entity.Property(e => e.ContactoNombre)
+                .HasMaxLength(150)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.UltimoMensaje)
+                .HasMaxLength(1000)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.UltimoMensajeFecha)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+            entity.Property(e => e.UltimaDireccion)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("entrante");
+            entity.Property(e => e.MensajesNoLeidos)
+                .IsRequired()
+                .HasDefaultValue(0);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("abierto");
+            entity.Property(e => e.AsignadoA)
+                .HasMaxLength(150);
+            entity.Property(e => e.FechaCreacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+            entity.Property(e => e.FechaActualizacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+
+            entity.HasOne(c => c.Configuracion)
+                .WithMany(cfg => cfg.Conversaciones)
+                .HasForeignKey(c => c.WhatsAppConfiguracionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(c => c.Paciente)
+                .WithMany()
+                .HasForeignKey(c => c.PacienteId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => new { e.WhatsAppConfiguracionId, e.ContactoTelefono })
+                .IsUnique();
+            entity.HasIndex(e => new { e.WhatsAppConfiguracionId, e.Estado, e.UltimoMensajeFecha });
+        });
+
+        modelBuilder.Entity<WhatsAppMensaje>(entity =>
+        {
+            entity.ToTable("WhatsAppMensajes");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.ExternalMessageId)
+                .HasMaxLength(200);
+            entity.Property(e => e.Direccion)
+                .IsRequired()
+                .HasMaxLength(20);
+            entity.Property(e => e.TipoMensaje)
+                .IsRequired()
+                .HasMaxLength(30)
+                .HasDefaultValue("text");
+            entity.Property(e => e.Contenido)
+                .IsRequired()
+                .HasMaxLength(4000)
+                .HasDefaultValue(string.Empty);
+            entity.Property(e => e.MediaUrl)
+                .HasMaxLength(1000);
+            entity.Property(e => e.MediaMimeType)
+                .HasMaxLength(100);
+            entity.Property(e => e.MediaNombreArchivo)
+                .HasMaxLength(255);
+            entity.Property(e => e.EstadoEnvio)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("recibido");
+            entity.Property(e => e.ErrorDetalle)
+                .HasMaxLength(1000);
+            entity.Property(e => e.RemitenteNombre)
+                .HasMaxLength(150);
+            entity.Property(e => e.EnviadoPorUsuario)
+                .HasMaxLength(150);
+            entity.Property(e => e.FechaMensaje)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+            entity.Property(e => e.FechaCreacion)
+                .IsRequired()
+                .HasDefaultValueSql("NOW()");
+
+            entity.HasOne(m => m.Conversacion)
+                .WithMany(c => c.Mensajes)
+                .HasForeignKey(m => m.ConversacionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => new { e.ConversacionId, e.FechaMensaje });
+            entity.HasIndex(e => e.ExternalMessageId)
+                .IsUnique()
+                .HasFilter("\"ExternalMessageId\" IS NOT NULL");
         });
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

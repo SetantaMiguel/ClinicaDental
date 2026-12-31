@@ -1,9 +1,8 @@
-
 import Tabla from '../components/common/Table.tsx';
 import { useState, useEffect } from 'react';
 import Modal from '../components/common/Modal.tsx';
 import type { CitaApiResponse, CitaEvent, PagePrompt } from '../types/index.ts';
-import { Search, Eye} from 'lucide-react';
+import { Search, Eye } from 'lucide-react';
 import api from '../api/axiosConfig.ts';
 import { AxiosError } from 'axios';
 import Popover from '../components/common/Popover.tsx';
@@ -25,207 +24,189 @@ export default function CitasResumen() {
   const [PagePrompt, setPagePrompt] = useState<PagePrompt>({ pageNumber: 1, pageSize: 10, TotalRecords: 0 });
   
   // Estados para Filtros
-const [showFilter, setShowFilter] = useState(false);
- const [filtroCita, setFiltroCita] = useState<CitaFiltro>({});
+  const [showFilter, setShowFilter] = useState(false);
+  const [filtroCita, setFiltroCita] = useState<CitaFiltro>({});
 
- const [selectedCita, setSelectedCita] = useState<CitaEvent | null>(null);
+  const [selectedCita, setSelectedCita] = useState<CitaEvent | null>(null);
 
- const clearFilters = () => {
-   setFiltroCita({});
-   setPagePrompt((page) => ({ ...page, pageNumber: 1 }));
-   getCitas({}, 1);
-   setShowFilter(false);
- };
+  const clearFilters = () => {
+    setFiltroCita({});
+    setPagePrompt((page) => ({ ...page, pageNumber: 1 }));
+    getCitas({}, 1);
+    setShowFilter(false);
+  };
 
- const getCitas = async (filtro?: CitaFiltro, pageNumber = PagePrompt.pageNumber) => {
-   try {
-     setIsLoading(true);
-     const filtroUsar = filtro ? { ...filtroCita, ...filtro } : filtroCita;
-     if (filtro) setFiltroCita(filtroUsar);
+  const getCitas = async (filtro?: CitaFiltro, pageNumber = PagePrompt.pageNumber) => {
+    try {
+      setIsLoading(true);
+      const filtroUsar = filtro ? { ...filtroCita, ...filtro } : filtroCita;
+      if (filtro) setFiltroCita(filtroUsar);
 
-     const response = await api.get(`/Citas`, {
-       params: {
-         pageNumber,
-         pageSize: PagePrompt.pageSize,
-         fechaDesde: filtroUsar.FechaDesde ?? null,
-         fechaHasta: filtroUsar.FechaHasta ?? null,
-         pacienteNombre: filtroUsar.PacienteNombre ?? null,
-         estadoCitaCodigo: filtroUsar.EstadoCitaCodigo ?? null,
-         tipoCitaId: filtroUsar.TipoCitaId ?? null
-       },
-     });
+      const response = await api.get(`/Citas`, {
+        params: {
+          pageNumber,
+          pageSize: PagePrompt.pageSize,
+          fechaDesde: filtroUsar.FechaDesde ?? null,
+          fechaHasta: filtroUsar.FechaHasta ?? null,
+          pacienteNombre: filtroUsar.PacienteNombre ?? null,
+          estadoCitaCodigo: filtroUsar.EstadoCitaCodigo ?? null,
+          tipoCitaId: filtroUsar.TipoCitaId ?? null
+        },
+      });
 
-     setPagePrompt({
-       ...PagePrompt,
-       pageNumber,
-       TotalRecords: response.data.totalRecords || response.data.data.length // Ajustar según tu API
-     });
+      setPagePrompt({
+        ...PagePrompt,
+        pageNumber,
+        TotalRecords: response.data.totalRecords || response.data.data.length
+      });
 
-     setCitas(response.data.data);
-   } catch (err: AxiosError | any) {
-     if (err.response?.status === 401) {
-       error({ titulo: "Error", descripcion: "Usuario no autorizado" });
-     }
-     console.error("Error al obtener citas:", err);
-     error({ titulo: "Error", descripcion: "No se pudieron cargar las citas." });
-   } finally {
-     setIsLoading(false);
-   }
- };
+      setCitas(response.data.data);
+    } catch (err: AxiosError | any) {
+      if (err.response?.status === 401) {
+        error({ titulo: "Error", descripcion: "Usuario no autorizado" });
+      }
+      console.error("Error al obtener citas:", err);
+      error({ titulo: "Error", descripcion: "No se pudieron cargar las citas." });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
- const applyFilters = (filtro: CitaFiltro) => {
-   setFiltroCita(filtro);
-   setPagePrompt((page) => ({ ...page, pageNumber: 1 }));
-   getCitas(filtro, 1);
-   setShowFilter(false);
- };
+  const applyFilters = (filtro: CitaFiltro) => {
+    setFiltroCita(filtro);
+    setPagePrompt((page) => ({ ...page, pageNumber: 1 }));
+    getCitas(filtro, 1);
+    setShowFilter(false);
+  };
 
- useEffect(() => {
-   getCitas();
- }, [PagePrompt.pageNumber]);
+  useEffect(() => {
+    getCitas();
+  }, [PagePrompt.pageNumber]);
 
- const obtenerColorEstadoClase = (codigo: string) => {
-   switch (codigo) {
-     case 'A': return 'bggreen100 textgreen700 bordergreen200'; // Atendido
-     case 'P': return 'bgblue100 textblue700 borderblue200'; // Pendiente
-     case 'C': return 'bgred100 textred700 borderred200'; // Cancelado
-     case 'R': return 'bgorange100 textorange700 borderorange200'; // Reagendado
-     default: return 'bggray100 textgray700 bordergray200'; // Desconocido
-   }
- };
+  const obtenerColorEstadoClase = (codigo: string) => {
+    switch (codigo?.trim().toUpperCase()) {
+      case 'A': return 'bg-green-100 text-green-700 border-green-200'; // Atendido
+      case 'P': return 'bg-blue-100 text-blue-700 border-blue-200'; // Pendiente
+      case 'C': return 'bg-red-100 text-red-700 border-red-200'; // Cancelado
+      case 'R': return 'bg-orange-100 text-orange-700 border-orange-200'; // Reagendado
+      default: return 'bg-gray-100 text-gray-700 border-gray-200'; // Desconocido
+    }
+  };
 
- // Configuración de las columnas de la tabla
- const columnas = [
-   { header: 'ID', key: 'id', render: (c: CitaApiResponse) => `#${c.id}` },
-   { header: 'Paciente', key: 'pacienteNombre' },
-   { header: 'Tipo de Cita', key: 'tiposCita', render: (c: CitaApiResponse) => c.tiposCita?.map(tc => tc.tipoCitaNombre).join(', ') ?? 'N/A' },
-   {
-     header: "Fecha y Hora",
-     key: "fechaInicio",
-     render: (c: CitaApiResponse) => {
-       const start = dayjs(c.fechaInicio);
-       const end = dayjs(c.fechaFin).isValid() ? dayjs(c.fechaFin) : start.add(60, 'minute');
-       return (
-         <div className="flex flexcol textsm">
-           <span className="fontmedium textslate700">{start.format('DD/MM/YYYY')}</span>
-           <span className="textslate500">{start.format('HH:mm')} {end.format('HH:mm')}</span>
-         </div>
-       );
-     }
-   },
-   {
-     header: 'Estado', key: 'estadoCitaDescripcion',
-     render: (c: CitaApiResponse) => (
-       <span className={`px2 py1 roundedfull textxs fontsemibold border ${obtenerColorEstadoClase(c.estadoCitaCodigo)}`}>
-         {c.estadoCitaDescripcion}
-       </span>
-     )
-   },
-   {
-     header: 'Acciones',
-     key: 'acciones',
-     render: (c: CitaApiResponse) => (
-       <button 
-         className="textblue600 hover:textblue800 fontmedium transitioncolors flex itemscenter gap1"
-         onClick={() => {
-           setSelectedCita({
-             ...selectedCita
-             , id: c.id
-             , title: `Cita #${c.id} ${c.pacienteNombre}`
-             , start: dayjs(c.fechaInicio).toDate(), end: dayjs(c.fechaFin).toDate()
-             , pacienteId: c.pacienteId
-             , observaciones: c.observaciones
-             , pacienteNombre: c.pacienteNombre
-             , estadoCitaCodigo: c.estadoCitaCodigo
-             , estadoCitaDescripcion: c.estadoCitaDescripcion
-             , fechaText: `${dayjs(c.fechaInicio).format('DD/MM/YYYY')} ${dayjs(c.fechaInicio).format('HH:mm')} ${dayjs(c.fechaFin).format('HH:mm')}`
-             , Recibo: c.citaRecibo
-             , tiposCita: c.tiposCita
-             , usuarioCreacion: c.usuarioCreacion
-           });
-         }}
-       >
-         <Eye className="w5 h5" />
-         <span className="textsm">Ver</span>
-       </button>
-     )
-   },
- ];
+  // Configuración de las columnas de la tabla
+  const columnas = [
+    { header: 'ID', key: 'id', render: (c: CitaApiResponse) => `#${c.id}` },
+    { header: 'Paciente', key: 'pacienteNombre' },
+    { header: 'Tipo de Cita', key: 'tiposCita', render: (c: CitaApiResponse) => c.tiposCita?.map(tc => tc.tipoCitaNombre).join(', ') ?? 'N/A' },
+    {
+      header: "Fecha y Hora",
+      key: "fechaInicio",
+      render: (c: CitaApiResponse) => {
+        const start = dayjs(c.fechaInicio);
+        const end = dayjs(c.fechaFin).isValid() ? dayjs(c.fechaFin) : start.add(60, 'minute');
+        return (
+          <div className="flex flex-col text-sm">
+            <span className="font-medium text-slate-700">{start.format('DD/MM/YYYY')}</span>
+            <span className="text-slate-500">{start.format('HH:mm')} - {end.format('HH:mm')}</span>
+          </div>
+        );
+      }
+    },
+    {
+      header: 'Estado',
+      key: 'estadoCitaDescripcion',
+      render: (c: CitaApiResponse) => (
+        <span className={`px-2 py-1 rounded-full text-xs font-semibold border ${obtenerColorEstadoClase(c.estadoCitaCodigo)}`}>
+          {c.estadoCitaDescripcion}
+        </span>
+      )
+    },
+    {
+      header: 'Acciones',
+      key: 'acciones',
+      render: (c: CitaApiResponse) => (
+        <button
+          className="text-blue-600 hover:text-blue-800 font-medium transition-colors flex items-center gap-1 cursor-pointer"
+          onClick={() => {
+            setSelectedCita({
+              ...selectedCita,
+              id: c.id,
+              title: `Cita #${c.id} ${c.pacienteNombre}`,
+              start: dayjs(c.fechaInicio).toDate(),
+              end: dayjs(c.fechaFin).toDate(),
+              pacienteId: c.pacienteId,
+              observaciones: c.observaciones,
+              pacienteNombre: c.pacienteNombre,
+              estadoCitaCodigo: c.estadoCitaCodigo,
+              estadoCitaDescripcion: c.estadoCitaDescripcion,
+              fechaText: `${dayjs(c.fechaInicio).format('DD/MM/YYYY')} ${dayjs(c.fechaInicio).format('HH:mm')} - ${dayjs(c.fechaFin).format('HH:mm')}`,
+              Recibo: c.citaRecibo,
+              tiposCita: c.tiposCita,
+              usuarioCreacion: c.usuarioCreacion
+            });
+          }}
+        >
+          <Eye className="w-5 h-5" />
+          <span className="text-sm">Ver</span>
+        </button>
+      )
+    },
+  ];
 
- // const handleOpenFormCita = (id?: number) => {
- //   setSelectedCitaId(id);
- //   setIsFormCitaOpen(true);
- // };
+  return (
+    <div className="relative font-sans antialiased text-gray-900">
+      <h1 className="text-2xl font-bold text-gray-800">Gestión de Citas</h1>
+      
+      {/* Botonera Superior */}
+      <div className="flex py-4 gap-3">
+        <button
+          className="flex items-center justify-between p-2 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 transition-all group cursor-pointer"
+          onClick={() => getCitas()}
+        >
+          <span className="mr-2"><Search size={16} /></span>
+          <span className="font-semibold text-slate-700">Buscar</span>
+        </button>
 
- // const handleCloseFormCita = () => {
- //   setIsFormCitaOpen(false);
- //   setSelectedCitaId(undefined);
- // };
+        <div>
+          {/* Popover para filtros de búsqueda */}
+          <Popover
+            classChild="flex items-center justify-between p-2 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 transition-all group font-semibold text-slate-700 cursor-pointer"
+            children={
+              <div className="text-sm text-slate-600">
+                <FormFilterCita ApplyFilters={applyFilters} filtroActual={filtroCita} onCancel={clearFilters} />
+              </div>
+            }
+            isOpen={showFilter}
+            onToggle={() => setShowFilter(!showFilter)}
+          />
+        </div>
+      </div>
+      
+      <hr className="mb-4 border-slate-200" />
+      
+      {/* Tabla Principal */}
+      <Tabla
+        columns={columnas}
+        data={citas}
+        isLoading={isLoading}
+        PagePromts={PagePrompt}
+        onPageChange={(page) => setPagePrompt({ ...PagePrompt, pageNumber: page })}
+      />
 
-
- return (
-   <div className="relative fontsans antialiased textgray900">
-     <h1 className="text2xl fontbold textgray800">Gestión de Citas</h1>
-     
-     {/* Botonera Superior */}
-     <div className='flex py4 gap3'>
-       {/* <button 
-         className="flex w50 itemscenter justifybetween p2 bgwhite border borderslate200 rounded3xl hover:bgslate50 hover:borderslate300 active:bgslate100 transitionall group"
-         onClick={() => handleOpenFormCita()}
-       >
-         <div className="flex itemscenter gap3">
-           <div className="textblue600"><CalendarPlus className="w5 h5" /></div>
-           <span className="fontsemibold textslate700">Nueva Cita</span>
-         </div>
-         <ChevronRight className="w5 h5 textslate400 grouphover:textslate600" />
-       </button>    */}
-
-       <button 
-         className="flex itemscenter justifybetween p2 bgwhite border borderslate200 roundedxl hover:bgslate50 hover:borderslate300 active:bgslate100 transitionall group" 
-         onClick={() => getCitas()} 
-       >
-         <span className="mr2"><Search size={16} /></span>
-         <span className="fontsemibold textslate700">Buscar</span>
-       </button>
-
-       <div>
-         {/* Popover para filtros de búsqueda */}
-         <Popover 
-           classChild="flex itemscenter justifybetween p2 bgwhite border borderslate200 roundedxl hover:bgslate50 hover:borderslate300 active:bgslate100 transitionall group fontsemibold textslate700"
-           children={
-             <div className="textsm textslate600">
-               <FormFilterCita ApplyFilters={applyFilters} filtroActual={filtroCita} onCancel={clearFilters} />
-             </div>
-           }
-           isOpen={showFilter} 
-           onToggle={() => setShowFilter(!showFilter)} 
-         />
-       </div>
-     </div>
-     
-     <hr className="mb4 borderslate200" />
-     
-     {/* Tabla Principal */}
-     <Tabla 
-       columns={columnas} 
-       data={citas} 
-       isLoading={isLoading}
-       PagePromts={PagePrompt} 
-       onPageChange={(page) => setPagePrompt({ ...PagePrompt, pageNumber: page })}
-     />
-
-     {/* Modal de Detalles de Cita (Lógica del Calendario) */}
-     <Modal isOpen={Boolean(selectedCita)} 
-       onClose={() => {
-         setSelectedCita(null);
-       }}
-     >
-       <DetalleCitaCard
-         onCargarCitas={getCitas}
-         selectedCita={selectedCita}
-         setSelectedCita={setSelectedCita}
-         key={selectedCita?.id} /> 
-     </Modal>
-   </div>
- );
+      {/* Modal de Detalles de Cita */}
+      <Modal
+        isOpen={Boolean(selectedCita)}
+        onClose={() => {
+          setSelectedCita(null);
+        }}
+      >
+        <DetalleCitaCard
+          onCargarCitas={getCitas}
+          selectedCita={selectedCita}
+          setSelectedCita={setSelectedCita}
+          key={selectedCita?.id}
+        />
+      </Modal>
+    </div>
+  );
 }

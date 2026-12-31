@@ -18,24 +18,24 @@ function App() {
             <Routes>
               <Route path="/login" element={<Login />} />
 
-            <Route element={<Layout />}>
-              {routes.map((route) => (
-                <Route
-                  key={route.path}
-                  path={route.path}
-                  element={
-                    route.isPrivate ? (
-                      <ProtectedRoute>
+              <Route element={<Layout />}>
+                {routes.map((route) => (
+                  <Route
+                    key={route.path}
+                    path={route.path}
+                    element={
+                      route.isPrivate ? (
+                        <ProtectedRoute>
+                          <route.element />
+                        </ProtectedRoute>
+                      ) : (
                         <route.element />
-                      </ProtectedRoute>
-                    ) : (
-                      <route.element />
-                    )
-                  }
-                />
-              ))}
-            </Route>
-          </Routes>
+                      )
+                    }
+                  />
+                ))}
+              </Route>
+            </Routes>
           </BrowserRouter>
         </ConfirmProvider>
       </NotifyProvider>

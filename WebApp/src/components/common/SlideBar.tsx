@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Users, Calendar, Home, Settings, KeyRound,
    ChevronLeft, ChevronRight,
-  Table,CalendarDays, UserRoundPlus
+  Table,CalendarDays, UserRoundPlus, MessageCircle, SlidersHorizontal
   } from 'lucide-react';
 import { AxiosError } from 'axios';
 import api from '../../api/axiosConfig';
@@ -45,10 +45,19 @@ export default function SlideBar({ isExpanded, setIsExpanded }: SlideBarProps) {
       ]
     },
     { 
+      icon: <MessageCircle size={22} />, 
+      label: 'WhatsApp',
+      subItems: [
+        { label: 'Chats', ruta: '/whatsapp/chats', icon: <MessageCircle size={18} /> },
+        // { label: 'Configuración', ruta: '/whatsapp/configuracion', icon: <SlidersHorizontal size={18} /> },
+      ]
+    },
+    { 
       icon: <Settings size={22}  />, 
       label: 'Configuración',
       subItems: [
         { label: 'Sistema', ruta: '/servicios' },
+        { label: 'WhatsApp BD', ruta: '/whatsapp/configuracion' },
       ]      
     },
   ];
