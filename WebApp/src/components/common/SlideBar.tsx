@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Users, Calendar, Home, Settings, KeyRound,
    ChevronLeft, ChevronRight,
-  Table,CalendarDays, UserRoundPlus, MessageCircle, SlidersHorizontal
+  Table,CalendarDays, UserRoundPlus, MessageCircle
   } from 'lucide-react';
 import { AxiosError } from 'axios';
 import api from '../../api/axiosConfig';
